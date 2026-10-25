@@ -29,3 +29,9 @@ pytest
 W1 Repo+API → W3 CRUD+DB → W4 Feed v0 → W7 Baseline+eval plan → W9 ML+pretrained feature → W11 Profile+optimize → W13 Feature freeze+E2E → W14 Red-team+Demo Day.
 
 At the end of each week: a demonstrable commit/tag.
+
+
+## In-Memory Search Index Strategy
+
+- **Startup Indexing:** When the FastAPI application starts (`lifespan` handler), the `SearchEngine` queries all existing posts from the SQLite database via `get_all_posts()`, encodes their content into 384-dimensional embeddings using `all-MiniLM-L6-v2`, and stores the resulting NumPy matrix in RAM.
+- **Refresh Strategy:** If a new post is created in the database during runtime, the index can be updated without restarting the app by invoking `search_engine.refresh_index()`, which re-fetches posts and rebuilds the embedding matrix.
