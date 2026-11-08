@@ -17,12 +17,25 @@ CREATE TABLE IF NOT EXISTS post (
     content TEXT NOT NULL,
     created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
+CREATE TABLE IF NOT EXISTS follow (
+    follower_id INTEGER NOT NULL REFERENCES user(id),
+    followed_id INTEGER NOT NULL REFERENCES user(id),
+    PRIMARY KEY (follower_id, followed_id),
+    CHECK (follower_id != followed_id)
+);
+CREATE TABLE IF NOT EXISTS "like" (
+    user_id INTEGER NOT NULL REFERENCES user(id),
+    post_id INTEGER NOT NULL REFERENCES post(id),
+    PRIMARY KEY (user_id, post_id)
+);
+CREATE INDEX IF NOT EXISTS like_post_idx ON "like" (post_id);
 """
 
 
 def get_connection() -> sqlite3.Connection:
     conn = sqlite3.connect(DB_PATH)
     conn.row_factory = sqlite3.Row
+    conn.execute("PRAGMA foreign_keys = ON")
     return conn
 
 

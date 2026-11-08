@@ -2,6 +2,24 @@
 
 This document defines the HTTP API specification for the InstaKill platform.
 
+## Week 4: GET /feed
+
+Query: required integer `user_id`; integer `limit` 1..50 (default 20);
+`strategy` `for_you` (default) or `chronological`.
+
+200 example:
+```json
+{"user_id":1,"strategy":"for_you","posts":[{"post_id":5,"user_id":4,"content":"example","created_at":"2026-11-08 12:00:00","score":2.7}]}
+```
+
+Posts from followed authors exclude own/already liked posts; no follows means
+global candidates. Empty pools return `posts: []`. Results are descending score
+or descending timestamp; ties use ascending post_id. `score` is present only
+for `for_you`. Unknown users return 404 with `detail`; missing/invalid query
+parameters return FastAPI 422 with validation details. No CRUD routes are added.
+
+The POST /posts section below is a planned Week 5 contract, not an implemented route.
+
 ---
 
 ## 1. Create Post Endpoint (`POST /posts`)

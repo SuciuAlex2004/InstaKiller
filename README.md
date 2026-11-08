@@ -14,6 +14,36 @@ What it does **not** provide: the feed, ranking, ML models, search. Those are th
 
 ## Running it
 
+## Week 4 — Feed
+
+`GET /feed?user_id=1&limit=20&strategy=for_you` returns up to 20 posts.
+`limit` is 1..50; strategies are `for_you` (default) and `chronological`.
+Unknown users return 404; missing/invalid parameters return 422.
+
+Candidates come from followed authors, excluding own and already liked posts.
+Users following nobody see all authors with the same exclusions; an exhausted
+candidate pool returns an empty list. Both strategies use this pool.
+
+The pure heap ranker uses score = 1.0 * freshness + 0.5 * affinity +
+2.0 * popularity. Freshness = 1/(1 + max(age_hours, 0)/24), affinity = 1
+for followed authors (otherwise 0), popularity = ln(1 + total likes).
+Naive timestamps are UTC. The weights keep freshness bounded, provide a small
+follow bonus and emphasize community engagement; they are manually chosen,
+not formally evaluated. `now` is passed explicitly to the pure ranker.
+Ranking is descending score; chronological is newest first. Ties use ascending
+post_id. Chronological results omit score. No embeddings are used by the feed.
+
+Ranking C candidates costs O(C log(k+1)) time and O(k) heap space; repository
+materialization uses O(C + F) memory for candidates and F follows. A complete
+request additionally scans the P posts and reads indexed follow/like data:
+roughly O(P log(L+1) + L + F + C log(k+1)), with L likes. Thus total request
+cost cannot honestly be expressed using C and k alone. Precompute per-post
+like counts first to avoid repeated aggregation. The bootstrap adds follow/like
+tables without resetting existing data. Seed is repeatable and preserves data.
+
+Run `python -m scripts.seed_db` then `python -m pytest` from the repository root.
+Tests use a temporary seeded database and do not load the search model.
+
 ```bash
 pip install -e .
 uvicorn app.main:app --reload
