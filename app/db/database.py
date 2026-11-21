@@ -42,6 +42,17 @@ def get_connection() -> sqlite3.Connection:
 def init_db() -> None:
     with get_connection() as conn:
         conn.executescript(SCHEMA)
+        columns = {row[1] for row in conn.execute('PRAGMA table_info("like")')}
+        if "created_at" not in columns:
+            conn.execute('ALTER TABLE "like" ADD COLUMN created_at TEXT')
+        conn.executescript('''
+            CREATE TRIGGER IF NOT EXISTS like_created_at
+            AFTER INSERT ON "like" WHEN NEW.created_at IS NULL
+            BEGIN
+                UPDATE "like" SET created_at = datetime('now')
+                WHERE user_id = NEW.user_id AND post_id = NEW.post_id;
+            END;
+        ''')
 
 
 if __name__ == "__main__":

@@ -32,4 +32,8 @@ def build_feed(user_id, limit, strategy):
     candidates, signals = get_feed_data(user_id)
     if strategy == "chronological":
         return nlargest(limit, candidates, key=lambda post: (timestamp(post["created_at"]), -post["post_id"]))
+    if strategy == "learned":
+        from app.services.learned_feed import rank_learned
+
+        return rank_learned(candidates, user_id, datetime.now(timezone.utc), limit)
     return rank_feed(candidates, signals, datetime.now(timezone.utc), DEFAULT_WEIGHTS, limit)

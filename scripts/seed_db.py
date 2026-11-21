@@ -30,7 +30,7 @@ def seed() -> None:
         for liker, post_number in [(1, 3), (2, 5), (3, 5), (4, 6), (5, 3)]:
             author, content = POSTS[post_number - 1]
             post_id = conn.execute("SELECT id FROM post WHERE user_id = ? AND content = ? ORDER BY id LIMIT 1", (users[USERS[author - 1]], content)).fetchone()[0]
-            conn.execute('INSERT OR IGNORE INTO "like" VALUES (?, ?)', (users[USERS[liker - 1]], post_id))
+            conn.execute('INSERT OR IGNORE INTO "like" (user_id, post_id) VALUES (?, ?)', (users[USERS[liker - 1]], post_id))
         conn.commit()
     print(f"Seeded {len(USERS)} users and {len(POSTS)} posts.")
 

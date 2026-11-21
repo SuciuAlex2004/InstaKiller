@@ -23,7 +23,7 @@ app = FastAPI(title="InstaKill", lifespan=lifespan)
 def feed(
     user_id: int = Query(...),
     limit: int = Query(20, ge=1, le=50),
-    strategy: Literal["for_you", "chronological"] = "for_you",
+    strategy: Literal["for_you", "chronological", "learned"] = "for_you",
 ):
     try:
         posts = build_feed(user_id, limit, strategy)
